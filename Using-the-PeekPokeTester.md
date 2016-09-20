@@ -112,3 +112,175 @@ A good place to start when confronted with an error message like this is to look
 [info]   at examples.RealGCD2.<init>(GCDSpec.scala:40)
 ```
 Find and fix the error and try again.
+
+#### If there is a problem with execution
+Here I introduced and error at line 49 of GCDSpec.scala
+```scala
+```
+The output in this case is quite long but it ends with 
+```
+STEP 779 -> 780
+  POKE io_in_bits_a <- 0xa
+  POKE io_in_bits_b <- 0xa
+  POKE io_in_valid <- 0x1
+ti 780  x 0 y 1  in_ready 1  in_valid 1  out 1 out_valid 0==============
+  PEEK io_out_valid -> 0x0
+STEP 780 -> 781
+ti 781  x 10 y 10  in_ready 0  in_valid 1  out 11 out_valid 0==============
+  PEEK io_out_valid -> 0x0
+STEP 781 -> 782
+ti 782  x 10 y 0  in_ready 0  in_valid 1  out 11 out_valid 1==============
+  PEEK io_out_valid -> 0x1
+  EXPECT io_out_bits -> 0xb == 0xaFAIL
+STEP 782 -> 783
+RAN 783 CYCLES FAILED FIRST AT CYCLE 2
+[info] GCDSpec:
+[info] GCDSpec
+[info] - should compute gcd excellently *** FAILED ***
+[info]   false was not true (GCDSpec.scala:86)
+[info] ScalaCheck
+[info] Passed: Total 0, Failed 0, Errors 0, Passed 0
+[info] ScalaTest
+[info] Run completed in 1 second, 193 milliseconds.
+[info] Total number of tests run: 1
+[info] Suites: completed 1, aborted 0
+[info] Tests: succeeded 0, failed 1, canceled 0, ignored 0, pending 0
+[info] *** 1 TEST FAILED ***
+[error] Failed: Total 1, Failed 1, Errors 0, Passed 0
+[error] Failed tests:
+[error] 	examples.GCDSpec
+[error] (test:testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 4 s, completed Sep 20, 2016 8
+```
+Note in particular ```EXPECT io_out_bits -> 0xb == 0xaFAIL``` and the 
+```
+[info] *** 1 TEST FAILED ***
+[error] Failed: Total 1, Failed 1, Errors 0, Passed 0
+[error] Failed tests:
+[error] 	examples.GCDSpec
+[error] (test:testOnly) sbt.TestsFailedException: Tests unsuccessful
+```
+There are a number of approaches to finding and fixing these types of errors. Going over the circuit. Printf's can be introduced into the circuit.  It is even possible to run the firrtl interpreter backend in a scala debugger.  
+
+#### Everything worked
+The first thing you see will be the firrtl version of the circuit.
+```
+circuit RealGCD2 :
+  module RealGCD2 :
+    input clk : Clock
+    input reset : UInt<1>
+    output io_in_ready : UInt<1>
+    input io_in_valid : UInt<1>
+    input io_in_bits_a : UInt<16>
+    input io_in_bits_b : UInt<16>
+    output io_out_valid : UInt<1>
+    output io_out_bits : UInt<16>
+
+    reg x : UInt<16>, clk with :
+      reset => (UInt<1>("h0"), x)
+    reg y : UInt<16>, clk with :
+      reset => (UInt<1>("h0"), y)
+    reg p : UInt<1>, clk with :
+      reset => (reset, UInt<1>("h0"))
+    reg ti : UInt<16>, clk with :
+      reset => (reset, UInt<16>("h0"))
+    node T_31 = add(ti, UInt<1>("h1")) @[GCDSpec.scala 30:12]
+    node T_32 = tail(T_31, 1) @[GCDSpec.scala 30:12]
+    node T_34 = eq(p, UInt<1>("h0")) @[GCDSpec.scala 32:18]
+    node T_36 = eq(p, UInt<1>("h0")) @[GCDSpec.scala 34:24]
+    node T_37 = and(io_in_valid, T_36) @[GCDSpec.scala 34:21]
+    node GEN_0 = mux(T_37, io_in_bits_a, x) @[GCDSpec.scala 34:28]
+    node GEN_1 = mux(T_37, io_in_bits_b, y) @[GCDSpec.scala 34:28]
+    node GEN_2 = mux(T_37, UInt<1>("h1"), p) @[GCDSpec.scala 34:28]
+    node T_39 = gt(x, y) @[GCDSpec.scala 41:13]
+    node GEN_3 = mux(T_39, y, GEN_0) @[GCDSpec.scala 41:19]
+    node GEN_4 = mux(T_39, x, GEN_1) @[GCDSpec.scala 41:19]
+    node T_41 = eq(T_39, UInt<1>("h0")) @[GCDSpec.scala 41:19]
+    node T_42 = sub(y, x) @[GCDSpec.scala 42:30]
+    node T_43 = tail(T_42, 1) @[GCDSpec.scala 42:30]
+    node GEN_5 = mux(T_41, T_43, GEN_4) @[GCDSpec.scala 42:21]
+    node GEN_6 = mux(p, GEN_3, GEN_0) @[GCDSpec.scala 40:12]
+    node GEN_7 = mux(p, GEN_5, GEN_1) @[GCDSpec.scala 40:12]
+    node T_45 = eq(reset, UInt<1>("h0")) @[GCDSpec.scala 45:9]
+    node T_47 = eq(y, UInt<1>("h0")) @[GCDSpec.scala 50:21]
+    node T_48 = and(T_47, p) @[GCDSpec.scala 50:33]
+    node GEN_8 = mux(io_out_valid, UInt<1>("h0"), GEN_2) @[GCDSpec.scala 51:23]
+    io_in_ready <= T_34
+    io_out_valid <= T_48
+    io_out_bits <= x
+    x <= GEN_6
+    y <= GEN_7
+    p <= GEN_8
+    ti <= T_32
+    printf(clk, T_45, "ti %d  x %d y %d  in_ready %d  in_valid %d  out %d out_valid %d==============\n", ti, x, y, io_in_ready, io_in_valid, io_out_bits, io_out_valid) @[GCDSpec.scala 45:9]
+```
+Followed by a lot of output of the execution
+```
+SEED 1474359604763
+  POKE io_in_bits_a <- 0x1
+  POKE io_in_bits_b <- 0x1
+  POKE io_in_valid <- 0x1
+ti 0  x 0 y 0  in_ready 1  in_valid 1  out 0 out_valid 0==============
+  PEEK io_out_valid -> 0x0
+STEP 0 -> 1
+ti 1  x 1 y 1  in_ready 0  in_valid 1  out 1 out_valid 0==============
+  PEEK io_out_valid -> 0x0
+STEP 1 -> 2
+ti 2  x 1 y 0  in_ready 0  in_valid 1  out 1 out_valid 1==============
+  PEEK io_out_valid -> 0x1
+  EXPECT io_out_bits -> 0x1 == 0x1PASS
+STEP 2 -> 3
+  POKE io_in_bits_a <- 0x1
+  POKE io_in_bits_b <- 0x2
+  POKE io_in_valid <- 0x1
+ti 3  x 0 y 1  in_ready 1  in_valid 1  out 0 out_valid 0==============
+  PEEK io_out_valid -> 0x0
+STEP 3 -> 4
+ti 4  x 1 y 2  in_ready 0  in_valid 1  out 1 out_valid 0==============
+  PEEK io_out_valid -> 0x0
+STEP 4 -> 5
+ti 5  x 1 y 1  in_ready 0  in_valid 1  out 1 out_valid 0==============
+  PEEK io_out_valid -> 0x0
+STEP 5 -> 6
+ti 6  x 1 y 0  in_ready 0  in_valid 1  out 1 out_valid 1==============
+  PEEK io_out_valid -> 0x1
+  EXPECT io_out_bits -> 0x1 == 0x1PASS
+STEP 6 -> 7
+  POKE io_in_bits_a <- 0x1
+  POKE io_in_bits_b <- 0x3
+  POKE io_in_valid <- 0x1
+ti 7  x 0 y 1  in_ready 1  in_valid 1  out 0 out_valid 0==============
+  PEEK io_out_valid -> 0x0
+STEP 7 -> 8
+...
+```
+Followed by the summary
+```
+  EXPECT io_out_bits -> 0xa == 0xaPASS
+STEP 782 -> 783
+RAN 783 CYCLES PASSED
+[info] GCDSpec:
+[info] GCDSpec
+[info] - should compute gcd excellently
+[info] ScalaCheck
+[info] Passed: Total 0, Failed 0, Errors 0, Passed 0
+[info] ScalaTest
+[info] Run completed in 1 second, 135 milliseconds.
+[info] Total number of tests run: 1
+[info] Suites: completed 1, aborted 0
+[info] Tests: succeeded 1, failed 0, canceled 0, ignored 0, pending 0
+[info] All tests passed.
+[info] Passed: Total 1, Failed 0, Errors 0, Passed 1
+[success] Total time: 6 s, completed Sep 20, 2016 8:20:05 AM
+```
+Success! How sweet it is
+
+#### Too much output
+In the examples above the amount of output for this particular test was too large for the scrollback buffer in my terminal so I did the following.
+```
+sbt 'test-only examples.GCDSpec' > out
+tail -100 out  # to see the result
+head -100 out  # to see if the circuit was included
+less -r out    # to move around through the output to figure out what was going on.
+
+
