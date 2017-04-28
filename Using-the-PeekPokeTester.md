@@ -1,7 +1,7 @@
 How to build a test using the PeekPokeTester 
 --------------------------------------------
 
-This will be a brief walk-through of the PeekPokeTester.  We will look at the [src/test/scala/examples/GCDSpec.scala](blob/master/src/test/scala/examples/GCDSpec.scala) example.
+This will be a brief walk-through of the PeekPokeTester.  We will look at the [src/test/scala/examples/GCDSpec.scala](https://github.com/ucb-bar/chisel-testers/blob/master/src/test/scala/examples/GCDSpec.scala) example.
 ### A couple of imports
 ```scala
 import chisel3._
