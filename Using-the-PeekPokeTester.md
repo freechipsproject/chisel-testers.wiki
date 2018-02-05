@@ -162,6 +162,19 @@ Note in particular ```EXPECT io_out_bits -> 0xb == 0xaFAIL``` and the
 ```
 There are a number of approaches to finding and fixing these types of errors. Going over the circuit. Printf's can be introduced into the circuit.  It is even possible to run the firrtl interpreter backend in a scala debugger.  
 
+#### Things are still not working, more information needed
+There are quite a few options options available when using the PeekPokeTester. 
+A different invocation method is required, when invoke the PeekPokeTester use the Driver.execute method like this.
+```scala
+    chisel3.iotesters.Driver.execute(Array("--fint-write-vcd"), () => new RealGCD2) { c =>
+      new GCDPeekPokeTester(c)
+    } should be(true)
+```
+Note the Array("--fint-write-vcd") argument to the execute function allows you to specify this and many other arguments.
+Too see the full gamut of available options change "--fint-write-vcd" to "--help". There are a number of good examples of uses in the
+[chisel-template repo examples](https://github.com/ucb-bar/chisel-emplate/blob/release/src/test/scala/gcd/GCDUnitTest.scala)
+Where it shows how to make the interpreter run verbosely, how to use verilator instead among other things.
+
 #### Everything worked
 The first thing you see will be the firrtl version of the circuit.
 ```
