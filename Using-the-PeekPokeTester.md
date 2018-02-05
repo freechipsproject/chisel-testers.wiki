@@ -164,17 +164,18 @@ There are a number of approaches to finding and fixing these types of errors. Go
 
 #### Things are still not working, more information needed
 There are quite a few options options available when using the PeekPokeTester. 
-A different invocation method is required, when invoke the PeekPokeTester use the Driver.execute method like this.
+A different invocation method is required, when invoking the PeekPokeTester use the Driver.execute method like this.
 ```scala
     chisel3.iotesters.Driver.execute(Array("--fint-write-vcd"), () => new RealGCD2) { c =>
       new GCDPeekPokeTester(c)
     } should be(true)
 ```
-Note the Array("--fint-write-vcd") argument to the execute function allows you to specify that a VCD file should be produced.  
+Note the Array("--fint-write-vcd") argument to the execute function, it allows you to specify that a VCD file should be produced.  
 That file will generally be found in a subdirectory of you where you are starting with "test_run_dir", the full path will use the name of your DUT plus a random string and many other arguments.  For example when testing this the relative path to my VCD file was *test_run_dir/examples.GCDSpec1996890495/RealGCD2.vcd*. (There are options that can control where the file goes)
-Too see the full gamut of available options change "--fint-write-vcd" to "--help". There are a number of good examples of uses in the
-[/src/test/scala/examples/GCDSpec.scala]
-(https://github.com/freechipsproject/chisel-testers/blob/master/src/test/scala/examples/GCDSpec.scala)
+
+To see the full gamut of available options change "--fint-write-vcd" to "--help".
+There are a number of good examples of uses in the
+[/src/test/scala/examples/GCDSpec.scala](https://github.com/freechipsproject/chisel-testers/blob/master/src/test/scala/examples/GCDSpec.scala)
 Where it shows how to make the interpreter run verbosely, how to use verilator instead among other things.
 
 #### Everything worked
