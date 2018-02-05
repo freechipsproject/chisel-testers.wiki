@@ -170,9 +170,11 @@ A different invocation method is required, when invoke the PeekPokeTester use th
       new GCDPeekPokeTester(c)
     } should be(true)
 ```
-Note the Array("--fint-write-vcd") argument to the execute function allows you to specify this and many other arguments.
+Note the Array("--fint-write-vcd") argument to the execute function allows you to specify that a VCD file should be produced.  
+That file will generally be found in a subdirectory of you where you are starting with "test_run_dir", the full path will use the name of your DUT plus a random string and many other arguments.  For example when testing this the relative path to my VCD file was *test_run_dir/examples.GCDSpec1996890495/RealGCD2.vcd*. (There are options that can control where the file goes)
 Too see the full gamut of available options change "--fint-write-vcd" to "--help". There are a number of good examples of uses in the
-[chisel-template repo examples](https://github.com/ucb-bar/chisel-emplate/blob/release/src/test/scala/gcd/GCDUnitTest.scala)
+[/src/test/scala/examples/GCDSpec.scala]
+(https://github.com/freechipsproject/chisel-testers/blob/master/src/test/scala/examples/GCDSpec.scala)
 Where it shows how to make the interpreter run verbosely, how to use verilator instead among other things.
 
 #### Everything worked
