@@ -2,9 +2,14 @@
 
 ***
 
-Q: I'm getting an error with ```poke(c.unsigned_32_bit_input, 0xfffffff)```
+Q: I'm getting an error with ```poke(c.unsigned_32_bit_input, 0xfffffff)```?
 
-A: This is a scala problem.  The 0xffffffff is being converted to -1, before being coerced to a BigInt. The simple fix is to mark the input value as a long like this ```poke(c.unsigned_32_bit_input, 0xfffffffL)```, note the **L** at the end of the number.  This same problem can occur when testing values with **expect**
+A: This is a Scala problem.  The 0xffffffff is being converted to -1, before being coerced to a BigInt. The simple fix is to mark the input value as a long like this ```poke(c.unsigned_32_bit_input, 0xfffffffL)```, note the **L** at the end of the number.  This same problem can occur when testing values with **expect**
+
+***
+Q: Where can I find the files that my test generates?
+
+A: The default location of test artifacts is in `test_run_dir/` for example `test_run_dir/examples.FixedPointSpec1453756783`. You can override this with the "--target-dir", "my_dir" options to `Driver.execute`. See [src/test/scala/examples/GCDSpec.scala](https://github.com/freechipsproject/chisel-testers/blob/master/src/test/scala/examples/GCDSpec.scala) where there are several tests that override the default work directory.
 
 ***
 Q: How can I get a VCD dump?
@@ -18,7 +23,7 @@ Using the example from the Section **Using the PeekPokeTester**, instead using t
     } should be(true)
 ```
 
-The vcd file will be written in the target directory of your test, usually something like `test_run_dir/examples.FixedPointSpec1453756783` and will usually have the name <DutName.vcd> or sometimes dump.vcd. There are a number of programs that can display the VCD file, a decent free one is [GtkWave](http://gtkwave.sourceforge.net/)
+The VCD file will be written in the target directory of your test, see: "where can I find my files" in FAQ, usually something like and will usually have the name <DutName.vcd> or sometimes dump.vcd. There are a number of programs that can display the VCD file, a decent free one is [GtkWave](http://gtkwave.sourceforge.net/)
 
 ***
 Q: How can I see other options?
